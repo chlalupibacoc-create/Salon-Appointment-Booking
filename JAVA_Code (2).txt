@@ -1,0 +1,350 @@
+import java.util.*;
+
+public class SalonSystem {
+
+    static Scanner sc = new Scanner(System.in);
+    static String adminPassword = "admin123";
+    static ArrayList<String> services = new ArrayList<>();
+    static ArrayList<Booking> bookings = new ArrayList<>();
+
+    static String registeredUsername = "";
+    static String registeredPassword = "";
+
+    static String currentClient = "";
+    static String bookingDate = "";
+    static String bookingTime = "";
+
+    static class Booking {
+        String clientName, service, date, time;
+
+        Booking(String clientName, String service, String date, String time) {
+            this.clientName = clientName;
+            this.service    = service;
+            this.date       = date;
+            this.time       = time;
+        }
+
+        public String toString() {
+            return "Client: " + clientName +
+                   " | Service: " + service +
+                   " | Date: " + date +
+                   " | Time: " + time;
+        }
+    }
+
+    public static void main(String[] args) {
+        services.add("Haircut - 100");
+        services.add("Foot Massage - 200");
+        services.add("Facial Washing - 300");
+
+        while (true) {
+            System.out.println("\n=== Choose Role ===");
+            System.out.println("1. Admin Log in");
+            System.out.println("2. Client Log in");
+            System.out.println("3. Exit");
+            System.out.print("Choose: ");
+            int role = sc.nextInt();
+            sc.nextLine();
+
+            if (role == 1) {
+                adminLogin();
+            } else if (role == 2) {
+                clientLogin();
+            } else if (role == 3) {
+                System.out.println("End.");
+                break;
+            } else {
+                System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    static void adminLogin() {
+        System.out.print("Enter admin password: ");
+        String pass = sc.nextLine();
+
+        if (!pass.equals(adminPassword)) {
+            System.out.println("Incorrect password.");
+            return; 
+        }
+
+        adminMenu(); 
+    }
+
+    static void adminMenu() {
+        int choice;
+        do {
+            System.out.println("\n--- ADMIN MENU ---");
+            System.out.println("1. Add Services");
+            System.out.println("2. View Client Bookings");
+            System.out.println("3. View Services");
+            System.out.println("4. Delete Services");
+            System.out.println("5. Cancel Bookings");
+            System.out.println("6. Update Services");
+            System.out.println("7. Edit Client Bookings");
+            System.out.println("8. Back");
+            System.out.print("Choose: ");
+            choice = sc.nextInt();
+            sc.nextLine();
+
+            switch (choice) {
+                case 1: addService();         break;
+                case 2: viewBookings();       break;
+                case 3: viewServices();       break;
+                case 4: deleteService();      break;
+                case 5: cancelBooking();      break;
+                case 6: updateService();      break;
+                case 7: editBooking();        break;
+                case 8:                      break;
+                default: System.out.println("Invalid choice.");
+            }
+        } while (choice != 8);
+    }
+
+    static void addService() {
+        System.out.print("Enter new service (Name - Price): ");
+        String newService = sc.nextLine();
+
+        if (newService.trim().isEmpty()) {
+            System.out.println("No added service.");
+        } else {
+            services.add(newService);
+            System.out.println("Add service successfully.");
+        }
+    }
+
+    static void viewBookings() {
+        System.out.println("\n--- CLIENT BOOKINGS ---");
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings yet.");
+        } else {
+            for (int i = 0; i < bookings.size(); i++) {
+                System.out.println((i + 1) + ". " + bookings.get(i));
+            }
+        }
+    }
+
+    static void viewServices() {
+        System.out.println("\n--- SERVICE LIST ---");
+        for (int i = 0; i < services.size(); i++) {
+            System.out.println((i + 1) + ". " + services.get(i));
+        }
+    }
+
+    static void deleteService() {
+        viewServices();
+        System.out.print("Service number to delete: ");
+        String input = sc.nextLine();
+
+        if (input.trim().isEmpty()) {
+            System.out.println("No delete service.");
+            return;
+        }
+
+        int index = Integer.parseInt(input);
+        if (index > 0 && index <= services.size()) {
+            services.remove(index - 1);
+            System.out.println("Delete service successfully.");
+        } else {
+            System.out.println("Invalid service number.");
+        }
+    }
+
+    static void cancelBooking() {
+        System.out.println("\n--- CANCEL CLIENT BOOKING ---");
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings to cancel.");
+            return;
+        }
+
+        viewBookings();
+        System.out.print("Enter the client name to cancel booking: ");
+        String clientName = sc.nextLine();
+
+        if (clientName.trim().isEmpty()) {
+            System.out.println("No cancel delete.");
+            return;
+        }
+
+        for (int i = 0; i < bookings.size(); i++) {
+            if (bookings.get(i).clientName.equalsIgnoreCase(clientName)) {
+                bookings.remove(i);
+                System.out.println("Cancel service successfully.");
+                return;
+            }
+        }
+        System.out.println("No booking found for client: " + clientName);
+    }
+
+    static void updateService() {
+    viewServices();
+    System.out.print("Service number to update: ");
+    int index = sc.nextInt();
+    sc.nextLine();
+    if (index < 1 || index > services.size()) {
+        System.out.println("Invalid service number.");
+        return;
+    }
+
+    while (true) {
+        System.out.print("Enter updated service (Name - Price): ");
+        String updated = sc.nextLine();
+
+        if (!updated.contains(" - ")) {
+            System.out.println("Invalid format. Must be Name - Price.");
+            continue;
+        }
+
+        String[] parts = updated.split(" - ");
+        if (parts.length != 2) {
+            System.out.println("Invalid format. Must be Name - Price.");
+            continue;
+        }
+
+        String namePart  = parts[0].trim();
+        String pricePart = parts[1].trim();
+
+        if (namePart.matches("[A-Za-z ]+") && pricePart.matches("\\d+")) {
+            services.set(index - 1, updated);
+            System.out.println("Successfully updated.");
+            break;
+        } else {
+            System.out.println("Invalid. Name must be letters and price must be numbers.");
+        }
+    }
+}
+
+    static void editBooking() {
+        System.out.println("\n--- EDIT CLIENT BOOKINGS ---");
+        if (bookings.isEmpty()) {
+            System.out.println("No bookings to edit.");
+            return;
+        }
+
+        viewBookings();
+        System.out.print("Enter booking number to edit: ");
+        int index = sc.nextInt();
+        sc.nextLine();
+
+        if (index < 1 || index > bookings.size()) {
+            System.out.println("Invalid booking number.");
+            return;
+        }
+
+        Booking b = bookings.get(index - 1);
+        System.out.print("Enter new client name (" + b.clientName + "): ");
+        b.clientName = sc.nextLine();
+        System.out.print("Enter new service (" + b.service + "): ");
+        b.service = sc.nextLine();
+        System.out.print("Enter new date (" + b.date + "): ");
+        b.date = sc.nextLine();
+        System.out.print("Enter new time (" + b.time + "): ");
+        b.time = sc.nextLine();
+        System.out.println("Edit client successfully.");
+    }
+
+    static void clientLogin() {
+        while (true) {
+            System.out.println("\n--- CLIENT MENU ---");
+            System.out.println("1. Sign up");
+            System.out.println("2. Sign in");
+            System.out.print("Choose: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            if (choice == 1) {
+                signUp();
+            } else if (choice == 2) {
+                if (signIn()) {
+                    break; 
+                }
+            } else {
+                System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    static void signUp() {
+        System.out.print("Enter username: ");
+        registeredUsername = sc.nextLine();
+        System.out.print("Enter password: ");
+        registeredPassword = sc.nextLine();
+        System.out.println("Successfully registered.");
+    }
+
+    static boolean signIn() {
+        System.out.print("Enter username: ");
+        String user = sc.nextLine();
+        System.out.print("Enter password: ");
+        String pass = sc.nextLine();
+
+        if (!user.equals(registeredUsername) || !pass.equals(registeredPassword)) {
+            System.out.println("Incorrect password.");
+            return false;
+        }
+
+        currentClient = registeredUsername;
+        System.out.println("Login successful!");
+        System.out.print("Enter booking date: ");
+        bookingDate = sc.nextLine();
+        System.out.print("Enter booking time: ");
+        bookingTime = sc.nextLine();
+        System.out.println("Booking scheduled for " + bookingDate + " at " + bookingTime);
+
+        selectService(); 
+        return true;
+    }
+
+    static void selectService() {
+        while (true) {
+            System.out.println("\n--- SERVICES ---");
+            for (int i = 0; i < services.size(); i++) {
+                System.out.println((i + 1) + ". " + services.get(i));
+            }
+            System.out.print("Choose service: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
+
+            if (choice < 1 || choice > services.size()) {
+                System.out.println("Invalid choice.");
+                continue;
+            }
+
+            String[] parts        = services.get(choice - 1).split(" - ");
+            String   serviceName  = parts[0].trim();
+            double   servicePrice = Double.parseDouble(parts[1].trim());
+
+            System.out.println("\nService Selected: " + serviceName + " (Price: " + servicePrice + ")");
+
+            System.out.print("Enter payment amount: ");
+            double payment = sc.nextDouble();
+            sc.nextLine();
+
+            if (payment < servicePrice) {
+                System.out.println("Invalid payment. Please try again.");
+                continue;
+            }
+
+            System.out.println("Processing payment...");
+            System.out.println("\n--- RECEIPT ---");
+            System.out.println("Service: " + serviceName);
+            System.out.println("Price:   " + servicePrice);
+            System.out.println("Payment: " + payment);
+            System.out.println("\n1. Confirm booking");
+            System.out.println("2. Cancel booking");
+            System.out.print("Choose: ");
+            int option = sc.nextInt();
+            sc.nextLine();
+
+            if (option == 1) {
+                bookings.add(new Booking(currentClient, serviceName, bookingDate, bookingTime));
+                System.out.println("Successful book.");
+                break; 
+            } else if (option == 2) {
+                System.out.println("Booking cancelled.");
+            } else {
+                System.out.println("Invalid option.");
+            }
+        }
+    }
+}
